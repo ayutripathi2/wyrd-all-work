@@ -133,7 +133,8 @@ function render() {
   groupsEl.innerHTML = GROUPS.map(g => {
     const rows = list.filter(it => groupOf(it) === g.key).sort(byUrgency);
     if (!rows.length) return '';
-    const limit = shown[g.key] || PAGE;
+    // Cap rows only when overloaded — in normal state nothing urgent hides.
+    const limit = state === 'overloaded' ? (shown[g.key] || PAGE) : Infinity;
     const visible = rows.slice(0, limit);
     const more = rows.length > limit
       ? `<button class="btn btn-ghost show-more" data-more="${g.key}">

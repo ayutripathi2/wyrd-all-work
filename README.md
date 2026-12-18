@@ -1,58 +1,81 @@
-# Frontend assignment: "What do I do first?"
+# All work — "What do I do first?" (Wyrd assignment, Part 1)
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+The starting screen was one flat 9-column table: 50 jobs, every row the same
+volume, overdue only tinted in one cell, done work mixed in with live work.
+This redesign answers three questions first, then shows the work grouped by
+what it needs from you.
 
-![The starting screen](docs/starting-screen.png)
+**Run it:** `python3 -m http.server 8000` in this folder, then open
+<http://localhost:8000>. (Opening `index.html` directly won't load the data —
+browsers block `fetch` from `file://`.) No build step; plain HTML/CSS/JS,
+relative paths, so it deploys to GitHub Pages as-is.
 
-All names, clients and brands in this repo are made up.
+## The 3 questions (10 am, coffee in hand)
 
-## Your task
+1. **What is late or blocked right now — what will hurt today if I ignore it?**
+2. **What must move today** (due today / tomorrow) **and who owns it?**
+3. **What is waiting on the client, so I should nudge — not work?**
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+Each is a big count at the top of the page, readable in under 5 seconds.
+Clicking a count filters the list to just that group; clicking again clears it.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## What I removed, grouped and moved — and why
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+**Removed**
+- *The table itself.* Nine equal columns forced you to read every row to find
+  the three that matter. Rows are now cards with a clear first line (title)
+  and a muted second line (client · brand · type · ID · exact due date).
+- *Low/normal priority tags.* Only `urgent` and `high` get a tag. If everything
+  is labelled, nothing is.
+- *Dead sidebar links* (Shoots / Post / Admin…). The sidebar now does one real
+  job: clients, with live counts and a red dot showing how many of that
+  client's jobs are late or blocked. Clicking a client filters the list.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+**Grouped**
+- Work is grouped by what it needs from you, in urgency order:
+  🔴 **Late & blocked** → 🟠 **Due today / tomorrow** → 🟡 **With the client**
+  → ⚪ **Later** → ✅ **Done**. Inside a group, soonest due first, then priority.
+- *Done is collapsed by default.* 9 of the 50 jobs were finished and competing
+  for attention with live work. It's one click away, never in the way.
+- A job that is both late *and* with the client sits in Late & blocked —
+  late wins, because that's the one that hurts. (Its "With client" tag still
+  shows, so you know the next move is a nudge.)
 
-**Time:** about 5 hours in total. Take up to 5 days.
+**Moved**
+- *Due date → relative text.* "3d late", "Today", "Tomorrow", "Fri · in 4d"
+  is what you actually decide with at 10 am. The exact date is kept on the
+  muted second line — demoted, not dropped.
+- *ID and type → second line.* Needed for reference, useless for triage.
+- *Owners → avatars with full name + role on hover*, so "who owns what must
+  move today" is answerable without decoding initials.
 
-**AI tools are allowed.** Add a short note on how you used them.
+**Kept honest**
+- Colour is never the only signal: every group, tag and due label also says
+  it in words.
+- "Today" is the `today` date inside `data/work-items.json` (2026-11-20),
+  not your system clock, so late/due maths matches the data.
+- `data/` is untouched. Filters (client, owner, status, search) run on the
+  real items, and the filtered view lives in the URL hash, so it's shareable.
 
-## Run it
+## The three states
 
-No install needed. From this folder:
+Use the **State** switcher in the header (or `#state=empty` /
+`#state=overloaded` in the URL):
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
+- **Normal** — the real 50 jobs.
+- **Empty** — zero jobs, with a proper empty state (and a different one when
+  your *filters* hide everything, because those are different problems).
+- **Overloaded** — 5× the data (250 jobs, generated from the real items with
+  suffixed IDs so filters still work). Groups show counts and page in with
+  "Show more", so the page stays scannable instead of becoming a wall.
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Light/dark theme toggle (remembered), responsive down to phone width, and
+the same paper/ink/orange visual language as Part 2, so the two parts feel
+like one product.
 
-## The data
+## AI tools
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+Built with Muse (Meta AI) assistance: Ayu directed the work, chose the
+order of assignments, reviewed the plan and explicitly approved proceeding
+inside the starter repo; Muse wrote the code and this note from that plan.
+The design decisions above are the ones Ayu signed off on.
